@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SIMS.Persistence.Data;
 using SIMS.Application.DTOs;
 using SIMS.Application.Interfaces;
 using System.Security.Claims;
@@ -10,10 +12,12 @@ namespace SIMS.Web.Controllers;
 public class FacultyController : Controller
 {
     private readonly IFacultyService _facultyService;
+    private readonly ApplicationDbContext _context;
 
-    public FacultyController(IFacultyService facultyService)
+    public FacultyController(IFacultyService facultyService, ApplicationDbContext context)
     {
         _facultyService = facultyService;
+        _context = context;
     }
 
     public async Task<IActionResult> Index()
@@ -29,6 +33,7 @@ public class FacultyController : Controller
     {
         var course = await _facultyService.GetCourseByIdAsync(id);
         if (course == null) return NotFound();
+        if (!await CanManageCourseAsync(id)) return Forbid();
 
         var grades = await _facultyService.GetCourseGradesAsync(id);
         
@@ -43,6 +48,13 @@ public class FacultyController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveGrades(Guid courseId, List<CourseGradeUpdateDto> updates)
     {
+        if (!await CanManageCourseAsync(courseId)) return Forbid();
+
+        var allowedEnrollmentIds = (await _facultyService.GetCourseGradesAsync(courseId))
+            .Select(g => g.EnrollmentId)
+            .ToHashSet();
+        if (updates.Any(update => !allowedEnrollmentIds.Contains(update.EnrollmentId))) return Forbid();
+
         if (ModelState.IsValid)
         {
             await _facultyService.UpdateGradesAsync(updates);
@@ -54,5 +66,14 @@ public class FacultyController : Controller
         }
 
         return RedirectToAction(nameof(CourseGrades), new { id = courseId });
+    }
+
+    private async Task<bool> CanManageCourseAsync(Guid courseId)
+    {
+        if (User.IsInRole("Administrator")) return true;
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId)) return false;
+        var assignedCourses = await _facultyService.GetAssignedCoursesAsync(userId);
+        return assignedCourses.Any(course => course.Id == courseId);
     }
 }
