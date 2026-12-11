@@ -1,73 +1,23 @@
 @model SIMS.Domain.Entities.Assignment
-
 @{
     ViewData["Title"] = "Create Assignment";
 }
-
 <div class="container mt-4">
     <h2>Create Assignment</h2>
-    <p class="text-muted">Create a new assignment for a course.</p>
-
-    <div class="card shadow-sm">
-        <div class="card-body">
-            <form asp-action="Create" method="post">
-                @Html.AntiForgeryToken()
-
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-
-                <div class="mb-3">
-                    <label asp-for="Title" class="form-label">Assignment Title</label>
-                    <input asp-for="Title" class="form-control" />
-                    <span asp-validation-for="Title" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Description" class="form-label">Description</label>
-                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-                    <span asp-validation-for="Description" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="CourseId" class="form-label">Course</label>
-                    <select asp-for="CourseId" class="form-select">
-                        <option value="">Select course</option>
-                        @foreach (var course in (IEnumerable<dynamic>)ViewBag.Courses)
-                        {
-                            <option value="@course.Id">@course.Title</option>
-                        }
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="SemesterId" class="form-label">Semester</label>
-                    <select asp-for="SemesterId" class="form-select">
-                        <option value="">Select semester</option>
-                        @foreach (var semester in (IEnumerable<dynamic>)ViewBag.Semesters)
-                        {
-                            <option value="@semester.Id">@semester.Name</option>
-                        }
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="DueDate" class="form-label">Due Date</label>
-                    <input asp-for="DueDate" type="datetime-local" class="form-control" />
-                    <span asp-validation-for="DueDate" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="MaxScore" class="form-label">Maximum Score</label>
-                    <input asp-for="MaxScore" type="number" min="1" max="1000" step="0.5" class="form-control" />
-                    <span asp-validation-for="MaxScore" class="text-danger"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary">Save Assignment</button>
-                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
-            </form>
-        </div>
-    </div>
+    <p class="text-muted">Create an assignment for one of your assigned courses.</p>
+    <div class="card shadow-sm border-0"><div class="card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div class="mb-3"><label asp-for="Title" class="form-label">Assignment Title</label><input asp-for="Title" class="form-control" /><span asp-validation-for="Title" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Description" class="form-label">Description</label><textarea asp-for="Description" class="form-control" rows="4"></textarea></div>
+            <div class="mb-3"><label asp-for="CourseId" class="form-label">Course</label><select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select"><option value="">Select course</option></select><span asp-validation-for="CourseId" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="SemesterId" class="form-label">Semester</label><select asp-for="SemesterId" asp-items="ViewBag.Semesters" class="form-select"><option value="">Select semester</option></select><span asp-validation-for="SemesterId" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="DueDate" class="form-label">Due Date</label><input asp-for="DueDate" type="datetime-local" class="form-control" /><span asp-validation-for="DueDate" class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="MaxScore" class="form-label">Maximum Score</label><input asp-for="MaxScore" type="number" min="1" max="1000" step="0.5" class="form-control" /><span asp-validation-for="MaxScore" class="text-danger"></span></div>
+            <button type="submit" class="btn btn-primary">Save Assignment</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div></div>
 </div>
-
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

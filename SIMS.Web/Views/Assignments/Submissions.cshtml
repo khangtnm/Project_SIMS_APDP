@@ -1,0 +1,32 @@
+@model IEnumerable<SIMS.Domain.Entities.AssignmentSubmission>
+@{
+    var assignment = ViewBag.Assignment as SIMS.Domain.Entities.Assignment;
+    ViewData["Title"] = "Assignment Submissions";
+}
+<div class="container mt-4">
+    <div class="mb-4"><h2>Submissions</h2><p class="text-muted">@assignment?.Title · @assignment?.Course?.Title</p></div>
+    @if (TempData["SuccessMessage"] != null) { <div class="alert alert-success">@TempData["SuccessMessage"]</div> }
+    @if (TempData["ErrorMessage"] != null) { <div class="alert alert-danger">@TempData["ErrorMessage"]</div> }
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">No students have submitted this assignment yet.</div>
+    }
+    else
+    {
+        @foreach (var submission in Model)
+        {
+            <div class="card shadow-sm border-0 mb-3"><div class="card-body">
+                <div class="d-flex justify-content-between flex-wrap gap-2"><h5>@(submission.Student?.User?.FirstName) @(submission.Student?.User?.LastName) <small class="text-muted">(@submission.Student?.StudentId)</small></h5><span class="text-muted">@submission.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span></div>
+                <div class="border rounded p-3 my-3" style="white-space:pre-wrap">@submission.SubmissionText</div>
+                <form asp-action="GradeSubmission" method="post" class="row g-3">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@submission.Id" />
+                    <div class="col-md-3"><label class="form-label">Score (max @assignment?.MaxScore)</label><input type="number" name="score" class="form-control" min="0" max="@assignment?.MaxScore" step="0.5" value="@submission.Score" required /></div>
+                    <div class="col-md-7"><label class="form-label">Feedback</label><input type="text" name="feedback" class="form-control" maxlength="2000" value="@submission.Feedback" /></div>
+                    <div class="col-md-2 d-flex align-items-end"><button type="submit" class="btn btn-primary w-100">Save Grade</button></div>
+                </form>
+            </div></div>
+        }
+    }
+    <a asp-action="Index" class="btn btn-secondary">Back to Assignments</a>
+</div>

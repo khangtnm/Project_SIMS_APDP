@@ -60,3 +60,28 @@ Khi làm việc với dự án, bạn cần hiểu cấu trúc thư mục để 
 - **`SIMS.Infrastructure`**: (Nếu có) Chứa các cấu hình gửi Email, kết nối hệ thống ngoài.
 - **`SIMS.Persistence`**: Chứa `ApplicationDbContext`, cấu hình Entity Framework (Migrations) và cụ thể hóa Repository Pattern (GenericRepository, UnitOfWork).
 - **`SIMS.Web`**: Là UI layer (ASP.NET Core MVC), chứa Controllers, Views (Razor), wwwroot (css, js) và cấu hình Program.cs.
+
+## Các module được bổ sung
+
+- **Timetable Management**: Faculty tạo, sửa và xóa lịch cho các môn được phân công; Student chỉ xem lịch của các môn đã đăng ký.
+- **Assignment Management**: Faculty tạo bài tập, xem bài nộp và nhập điểm/feedback; Student xem bài tập của môn đã đăng ký, nộp bài và xem kết quả.
+- **Academic Transcript**: Student xem kết quả theo học kỳ, tín chỉ đạt và CPA có trọng số theo số tín chỉ. Điểm môn học được lấy từ `Enrollment.Grade`, tránh tạo thêm một nguồn lưu điểm trùng lặp.
+
+## Version Control (Git)
+
+Dự án sử dụng Git. File `.gitignore` loại trừ thư mục build (`bin`, `obj`), cache Visual Studio (`.vs`) và kết quả kiểm thử. Một số lệnh thường dùng:
+
+```bash
+git status
+git add .
+git commit -m "Describe your changes"
+git log --oneline
+```
+
+## Automatic Tests
+
+Project `SIMS.Tests` sử dụng xUnit, Moq và FluentAssertions. Các bài test hiện có kiểm tra thao tác tạo, cập nhật và xóa lịch học trong `TimetableService`. Chạy bằng:
+
+```bash
+dotnet test SIMS.sln
+```

@@ -19,7 +19,7 @@
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-uppercase mb-1">Tổng tín chỉ tích lũy</div>
                             <div class="h3 mb-0 font-weight-bold">
-                                @Model.Where(g => g.Grade >= 5.0).Sum(g => g.Credits)
+                                @Model.Where(g => g.Grade.HasValue && g.Grade.Value >= 5.0).Sum(g => g.Credits)
                             </div>
                         </div>
                         <div class="col-auto">

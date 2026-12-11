@@ -1,33 +1,19 @@
 @model SIMS.Domain.Entities.Assignment
-
 @{
     ViewData["Title"] = "Submit Assignment";
 }
-
 <div class="container mt-4">
     <h2>Submit Assignment</h2>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-body">
-            <h4>@Model.Title</h4>
-            <p>@Model.Description</p>
-            <p><strong>Course:</strong> @Model.Course?.Title</p>
-            <p><strong>Deadline:</strong> @Model.DueDate.ToString("dd/MM/yyyy HH:mm")</p>
-            <p><strong>Maximum Score:</strong> @Model.MaxScore</p>
-        </div>
-    </div>
-
+    <div class="card shadow-sm border-0 mb-4"><div class="card-body">
+        <h4>@Model.Title</h4><p>@Model.Description</p>
+        <p><strong>Course:</strong> @Model.Course?.Title</p>
+        <p><strong>Deadline:</strong> @Model.DueDate.ToString("dd/MM/yyyy HH:mm")</p>
+        <p><strong>Maximum Score:</strong> @Model.MaxScore</p>
+    </div></div>
     <form asp-action="Submit" asp-route-id="@Model.Id" method="post">
         @Html.AntiForgeryToken()
-
         <div asp-validation-summary="All" class="text-danger mb-3"></div>
-
-        <div class="mb-3">
-            <label class="form-label">Your Submission</label>
-            <textarea name="submissionText" class="form-control" rows="8"
-                      placeholder="Enter your assignment answer here..."></textarea>
-        </div>
-
+        <div class="mb-3"><label class="form-label" for="submissionText">Your Submission</label><textarea id="submissionText" name="submissionText" class="form-control" rows="9" maxlength="10000" required placeholder="Enter your assignment answer here..."></textarea></div>
         <button type="submit" class="btn btn-primary">Submit Assignment</button>
         <a asp-action="Index" class="btn btn-secondary">Back</a>
     </form>

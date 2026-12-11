@@ -59,6 +59,12 @@
                         <a href="/Courses" class="sidebar-link">
                             <i class="bi bi-journal-bookmark-fill"></i> Quản lý Khóa học
                         </a>
+                        <a href="/Timetable" class="sidebar-link">
+                            <i class="bi bi-calendar-week"></i> Timetable
+                        </a>
+                        <a href="/Assignments" class="sidebar-link">
+                            <i class="bi bi-clipboard-check"></i> Assignments
+                        </a>
                     }
                     
                     @if (User.IsInRole("Student"))
@@ -73,13 +79,28 @@
                         <a href="/StudentPortal/MyGrades" class="sidebar-link">
                             <i class="bi bi-bar-chart-fill"></i> Bảng điểm (CPA)
                         </a>
+                        <a href="/StudentPortal/Transcript" class="sidebar-link">
+                            <i class="bi bi-mortarboard-fill"></i> Academic Transcript
+                        </a>
+                        <a href="/Timetable" class="sidebar-link">
+                            <i class="bi bi-calendar-week"></i> Timetable
+                        </a>
+                        <a href="/Assignments" class="sidebar-link">
+                            <i class="bi bi-clipboard-check"></i> Assignments
+                        </a>
                     }
                     
-                    @if (User.IsInRole("Faculty") || User.IsInRole("Administrator"))
+                    @if (User.IsInRole("Faculty"))
                     {
                         <div class="sb-sidenav-menu-heading">Giảng viên</div>
                         <a href="/Faculty" class="sidebar-link">
                             <i class="bi bi-easel-fill"></i> Môn phụ trách & Điểm
+                        </a>
+                        <a href="/Timetable" class="sidebar-link">
+                            <i class="bi bi-calendar-week"></i> Timetable
+                        </a>
+                        <a href="/Assignments" class="sidebar-link">
+                            <i class="bi bi-clipboard-check"></i> Assignments
                         </a>
                     }
                 </div>

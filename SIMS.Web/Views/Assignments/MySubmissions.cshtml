@@ -1,0 +1,23 @@
+@model IEnumerable<SIMS.Domain.Entities.AssignmentSubmission>
+@{
+    ViewData["Title"] = "My Submissions and Results";
+}
+<div class="container mt-4">
+    <div class="mb-4"><h2>My Submissions and Results</h2><p class="text-muted">Check your submission status, grades and faculty feedback.</p></div>
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">You have not submitted any assignments yet.</div>
+    }
+    else
+    {
+        <div class="card shadow-sm border-0"><div class="card-body table-responsive">
+            <table class="table table-hover align-middle"><thead class="table-light"><tr><th>Assignment</th><th>Course</th><th>Semester</th><th>Submitted</th><th>Score</th><th>Feedback</th></tr></thead><tbody>
+            @foreach (var item in Model)
+            {
+                <tr><td>@item.Assignment?.Title</td><td>@item.Assignment?.Course?.Title</td><td>@item.Assignment?.Semester?.Name</td><td>@item.SubmittedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td><td>@(item.Score.HasValue ? $"{item.Score:0.##} / {item.Assignment?.MaxScore:0.##}" : "Pending")</td><td>@(string.IsNullOrWhiteSpace(item.Feedback) ? "No feedback yet" : item.Feedback)</td></tr>
+            }
+            </tbody></table>
+        </div></div>
+    }
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back to Assignments</a>
+</div>
