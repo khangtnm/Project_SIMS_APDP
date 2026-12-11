@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SIMS.Persistence.Data;
 using SIMS.Application.DTOs;
 using SIMS.Application.Interfaces;
 using System.Security.Claims;
@@ -12,12 +10,10 @@ namespace SIMS.Web.Controllers;
 public class FacultyController : Controller
 {
     private readonly IFacultyService _facultyService;
-    private readonly ApplicationDbContext _context;
 
-    public FacultyController(IFacultyService facultyService, ApplicationDbContext context)
+    public FacultyController(IFacultyService facultyService)
     {
         _facultyService = facultyService;
-        _context = context;
     }
 
     public async Task<IActionResult> Index()
