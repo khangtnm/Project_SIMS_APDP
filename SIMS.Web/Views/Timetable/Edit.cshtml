@@ -1,0 +1,60 @@
+@model SIMS.Domain.Entities.ClassSchedule
+
+@{
+    ViewData["Title"] = "Edit Timetable";
+}
+
+<div class="container mt-4">
+    <h2>Edit Class Schedule</h2>
+    <p class="text-muted">Update the course timetable.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="CourseId" class="form-label">Course</label>
+                    <select asp-for="CourseId" asp-items="ViewBag.Courses" class="form-select"></select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="SemesterId" class="form-label">Semester</label>
+                    <select asp-for="SemesterId" asp-items="ViewBag.Semesters" class="form-select"></select>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DayOfWeek" class="form-label">Day of Week</label>
+                    <select asp-for="DayOfWeek" asp-items="ViewBag.Days" class="form-select"></select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="StartTime" class="form-label">Start Time</label>
+                        <input asp-for="StartTime" type="time" class="form-control" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EndTime" class="form-label">End Time</label>
+                        <input asp-for="EndTime" type="time" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Room" class="form-label">Room</label>
+                    <input asp-for="Room" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update Schedule</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
