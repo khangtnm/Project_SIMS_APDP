@@ -17,6 +17,7 @@
 ## Academic Transcript
 - The transcript reads course grades from `Enrollment.Grade`, the existing grade source.
 - It shows course results by semester, earned credits and a credit-weighted cumulative average (CPA).
+- When an `AcademicRecord` exists, its stored GPA, CPA and academic status are displayed; otherwise CPA is calculated from existing graded enrolments and GPA remains unavailable until an academic record is stored.
 - The implementation does not create a second grade table or duplicate course-grade values.
 
 ## Testing

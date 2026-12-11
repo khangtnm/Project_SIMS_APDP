@@ -65,7 +65,7 @@ Khi làm việc với dự án, bạn cần hiểu cấu trúc thư mục để 
 
 - **Timetable Management**: Faculty tạo, sửa và xóa lịch cho các môn được phân công; Student chỉ xem lịch của các môn đã đăng ký.
 - **Assignment Management**: Faculty tạo bài tập, xem bài nộp và nhập điểm/feedback; Student xem bài tập của môn đã đăng ký, nộp bài và xem kết quả.
-- **Academic Transcript**: Student xem kết quả theo học kỳ, tín chỉ đạt và CPA có trọng số theo số tín chỉ. Điểm môn học được lấy từ `Enrollment.Grade`, tránh tạo thêm một nguồn lưu điểm trùng lặp.
+- **Academic Transcript**: Student xem kết quả theo học kỳ, tín chỉ đạt và CPA có trọng số theo số tín chỉ. Khi có `AcademicRecord`, trang hiển thị GPA/CPA/status đã lưu; nếu chưa có, CPA được tính từ `Enrollment.Grade` và GPA hiển thị N/A. Không tạo thêm nguồn lưu điểm trùng lặp.
 
 ## Version Control (Git)
 
