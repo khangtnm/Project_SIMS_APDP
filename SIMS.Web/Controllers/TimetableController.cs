@@ -141,7 +141,10 @@ public class TimetableController : Controller
             ModelState.AddModelError(nameof(model.DayOfWeek), "Select a valid day.");
         if (string.IsNullOrWhiteSpace(model.Room))
             ModelState.AddModelError(nameof(model.Room), "Room is required.");
-        if (!await CanManageCourseAsync(model.CourseId))
+        var courseExists = await _context.Courses.AnyAsync(c => c.Id == model.CourseId);
+        if (!courseExists)
+            ModelState.AddModelError(nameof(model.CourseId), "Select a valid course.");
+        else if (!await CanManageCourseAsync(model.CourseId))
             ModelState.AddModelError(nameof(model.CourseId), "You can only manage schedules for your assigned courses.");
         if (!await _context.Semesters.AnyAsync(s => s.Id == model.SemesterId))
             ModelState.AddModelError(nameof(model.SemesterId), "Select a valid semester.");

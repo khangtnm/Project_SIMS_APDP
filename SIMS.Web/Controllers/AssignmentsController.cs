@@ -65,7 +65,9 @@ public class AssignmentsController : Controller
         if (string.IsNullOrWhiteSpace(model.Title)) ModelState.AddModelError(nameof(model.Title), "Title is required.");
         if (model.DueDate <= DateTime.Now) ModelState.AddModelError(nameof(model.DueDate), "Due date must be in the future.");
         if (model.MaxScore <= 0 || model.MaxScore > 1000) ModelState.AddModelError(nameof(model.MaxScore), "Maximum score must be between 1 and 1000.");
-        if (!await CanManageCourseAsync(model.CourseId)) ModelState.AddModelError(nameof(model.CourseId), "You can only create assignments for your assigned courses.");
+        var courseExists = await _context.Courses.AnyAsync(c => c.Id == model.CourseId);
+        if (!courseExists) ModelState.AddModelError(nameof(model.CourseId), "Select a valid course.");
+        else if (!await CanManageCourseAsync(model.CourseId)) ModelState.AddModelError(nameof(model.CourseId), "You can only create assignments for your assigned courses.");
         if (!await _context.Semesters.AnyAsync(s => s.Id == model.SemesterId)) ModelState.AddModelError(nameof(model.SemesterId), "Select a valid semester.");
 
         if (!ModelState.IsValid)
