@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using SIMS.Application.DTOs;
 using SIMS.Application.Interfaces;
 using SIMS.Domain.Entities;
@@ -76,8 +77,16 @@ public class CourseService : ICourseService
         if (course == null) return false;
 
         _unitOfWork.Repository<Course>().Remove(course);
-        var result = await _unitOfWork.CompleteAsync();
-        return result > 0;
+        try
+        {
+            var result = await _unitOfWork.CompleteAsync();
+            return result > 0;
+        }
+        catch (DbUpdateException)
+        {
+            // A course cannot be removed while enrollments, assignments or schedules reference it.
+            return false;
+        }
     }
 
     public async Task<IEnumerable<Department>> GetDepartmentsAsync()

@@ -22,9 +22,14 @@
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label asp-for="StudentId" class="form-label fw-bold">Mã Sinh viên</label>
-                        <input asp-for="StudentId" class="form-control" placeholder="VD: SE12345" />
-                        <span asp-validation-for="StudentId" class="text-danger"></span>
-                        <div class="form-text">Hệ thống sẽ tự động tạo tài khoản [MãSV]@@sims.com</div>
+                        <input asp-for="StudentId" type="hidden" value="@ViewBag.GeneratedStudentId" />
+                        <input value="Tự động tạo khi lưu" class="form-control" readonly />
+                        <div class="form-text">Mã có dạng SE + ngày/tháng + số thứ tự + mã ngành.</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label fw-bold">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" placeholder="student@example.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
                     </div>
                     <div class="col-md-6 mb-3">
                         <label asp-for="DepartmentId" class="form-label fw-bold">Khoa (Department)</label>

@@ -16,12 +16,17 @@
             <h5 class="mb-0">Cập nhật thông tin</h5>
         </div>
         <div class="card-body">
-            <form asp-action="Edit" method="post">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
                 <input type="hidden" asp-for="Id" />
 
                 <div class="row">
-                    <div class="col-md-12 mb-3">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label fw-bold">Email</label>
+                        <input asp-for="Email" type="email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
                         <label asp-for="DepartmentId" class="form-label fw-bold">Khoa (Department)</label>
                         <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments"></select>
                         <span asp-validation-for="DepartmentId" class="text-danger"></span>

@@ -51,6 +51,12 @@ public class FacultyController : Controller
             .ToHashSet();
         if (updates.Any(update => !allowedEnrollmentIds.Contains(update.EnrollmentId))) return Forbid();
 
+        if (updates.Any(update => update.Grade.HasValue && (update.Grade.Value < 0 || update.Grade.Value > 10)))
+        {
+            TempData["ErrorMessage"] = "Grades must be between 0 and 10.";
+            return RedirectToAction(nameof(CourseGrades), new { id = courseId });
+        }
+
         if (ModelState.IsValid)
         {
             await _facultyService.UpdateGradesAsync(updates);

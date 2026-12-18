@@ -22,6 +22,7 @@ public class StudentService : IStudentService
         return students.Select(s => new StudentDto
         {
             Id = s.Id,
+            UserId = s.UserId,
             StudentId = s.StudentId,
             DateOfBirth = s.DateOfBirth,
             Address = s.Address,
@@ -38,6 +39,7 @@ public class StudentService : IStudentService
         return new StudentDto
         {
             Id = student.Id,
+            UserId = student.UserId,
             StudentId = student.StudentId,
             DateOfBirth = student.DateOfBirth,
             Address = student.Address,
@@ -72,8 +74,8 @@ public class StudentService : IStudentService
         student.DepartmentId = dto.DepartmentId;
 
         _unitOfWork.Repository<Student>().Update(student);
-        var result = await _unitOfWork.CompleteAsync();
-        return result > 0;
+        await _unitOfWork.CompleteAsync();
+        return true;
     }
 
     public async Task<bool> DeleteStudentAsync(Guid id)
@@ -81,6 +83,13 @@ public class StudentService : IStudentService
         var student = await _unitOfWork.Repository<Student>().GetByIdAsync(id);
         if (student == null) return false;
 
+        // Remove restrictive dependent records before deleting the student.
+        var enrollments = await _unitOfWork.Repository<Enrollment>().FindAsync(e => e.StudentId == id);
+        var submissions = await _unitOfWork.Repository<AssignmentSubmission>().FindAsync(s => s.StudentId == id);
+        var academicRecords = await _unitOfWork.Repository<AcademicRecord>().FindAsync(r => r.StudentId == id);
+        _unitOfWork.Repository<Enrollment>().RemoveRange(enrollments);
+        _unitOfWork.Repository<AssignmentSubmission>().RemoveRange(submissions);
+        _unitOfWork.Repository<AcademicRecord>().RemoveRange(academicRecords);
         _unitOfWork.Repository<Student>().Remove(student);
         var result = await _unitOfWork.CompleteAsync();
         return result > 0;

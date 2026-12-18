@@ -12,6 +12,13 @@
         </a>
     </div>
 
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
     @if (TempData["SuccessMessage"] != null)
     {
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -25,6 +32,32 @@
             <h5 class="mb-0">Danh sách Sinh viên toàn trường</h5>
         </div>
         <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-2 align-items-end mb-3">
+                <div class="col-md-6">
+                    <label for="searchString" class="form-label">Tìm sinh viên</label>
+                    <input type="text" id="searchString" name="searchString" value="@ViewBag.SearchString"
+                           class="form-control" placeholder="Nhập mã SV, họ tên, email hoặc khoa..." />
+                </div>
+                <div class="col-md-3">
+                    <label for="sortOrder" class="form-label">Sắp xếp theo thời gian tạo</label>
+                    <select id="sortOrder" name="sortOrder" class="form-select">
+                        @if (ViewBag.SortOrder == "oldest")
+                        {
+                            <option value="newest">Mới nhất trước</option>
+                            <option value="oldest" selected>Cũ nhất trước</option>
+                        }
+                        else
+                        {
+                            <option value="newest" selected>Mới nhất trước</option>
+                            <option value="oldest">Cũ nhất trước</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-search"></i> Tìm kiếm</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Xóa tìm kiếm</a>
+                </div>
+            </form>
             <div class="table-responsive">
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
@@ -34,18 +67,27 @@
                             <th>Email (Tài khoản)</th>
                             <th>Khoa</th>
                             <th>Ngày sinh</th>
+                            <th>Ngày tạo</th>
                             <th class="text-end">Hành động</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var item in Model)
+                        @if (Model == null || !Model.Any())
                         {
-                            <tr>
-                                <td><span class="badge bg-secondary">@item.StudentId</span></td>
-                                <td class="fw-bold">@item.FirstName @item.LastName</td>
-                                <td><a href="mailto:@item.Email">@item.Email</a></td>
+                            <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy sinh viên phù hợp.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model)
+                            {
+                                var fullName = $"{item.LastName} {item.FirstName}".Trim();
+                                <tr>
+                                    <td><span class="badge bg-secondary">@item.StudentId</span></td>
+                                    <td class="fw-bold">@(string.IsNullOrWhiteSpace(fullName) ? "Chưa liên kết tài khoản" : fullName)</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.Email) ? "Chưa có email" : item.Email)</td>
                                 <td>@item.DepartmentName</td>
                                 <td>@item.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                                <td>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
                                 <td class="text-end">
                                     <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-1">
                                         <i class="bi bi-pencil"></i> Sửa
@@ -56,7 +98,8 @@
                                         </button>
                                     </form>
                                 </td>
-                            </tr>
+                                </tr>
+                            }
                         }
                     </tbody>
                 </table>

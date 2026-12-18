@@ -80,36 +80,8 @@ public static class DbInitializer
         }
         await context.SaveChangesAsync();
 
-        // 4. Create Students (10 students)
-        var studentsData = new[]
-        {
-            new { Email = "student@sims.com", First = "Jane", Last = "Smith", SId = "SE12345", Dept = seDept.Id },
-            new { Email = "se11111@sims.com", First = "Nguyen", Last = "Van A", SId = "SE11111", Dept = seDept.Id },
-            new { Email = "se22222@sims.com", First = "Tran", Last = "Thi B", SId = "SE22222", Dept = seDept.Id },
-            new { Email = "se33333@sims.com", First = "Le", Last = "Hoang C", SId = "SE33333", Dept = seDept.Id },
-            new { Email = "se44444@sims.com", First = "Pham", Last = "Minh D", SId = "SE44444", Dept = seDept.Id },
-            new { Email = "ba55555@sims.com", First = "Vo", Last = "Thi E", SId = "BA55555", Dept = baDept.Id },
-            new { Email = "ba66666@sims.com", First = "Dang", Last = "Khoa", SId = "BA66666", Dept = baDept.Id },
-            new { Email = "ba77777@sims.com", First = "Bui", Last = "Ngoc", SId = "BA77777", Dept = baDept.Id },
-            new { Email = "gd88888@sims.com", First = "Ho", Last = "Tuan", SId = "GD88888", Dept = gdDept.Id },
-            new { Email = "gd99999@sims.com", First = "Do", Last = "Quyen", SId = "GD99999", Dept = gdDept.Id }
-        };
-
-        foreach (var s in studentsData)
-        {
-            var user = await userManager.FindByEmailAsync(s.Email);
-            if (user == null)
-            {
-                user = new AppUser { UserName = s.Email, Email = s.Email, EmailConfirmed = true, FirstName = s.First, LastName = s.Last };
-                await userManager.CreateAsync(user, "Student@123"); // Note: Using standard password for demo
-                await userManager.AddToRoleAsync(user, "Student");
-            }
-            if (!await context.Students.AnyAsync(x => x.UserId == user.Id))
-            {
-                context.Students.Add(new Student { UserId = user.Id, StudentId = s.SId, DateOfBirth = new DateTime(2002, 1, 1), Address = "Vietnam", EnrollmentDate = DateTime.UtcNow.AddYears(-1), DepartmentId = s.Dept });
-            }
-        }
-        await context.SaveChangesAsync();
+        // 4. Replace legacy student demo data once, then keep the 10 Vietnamese sample records.
+        await EnsureVietnameseStudentSamplesAsync(context, userManager, seDept, baDept, gdDept);
 
         // 5. Create Courses (5 courses)
         var f1 = await context.Faculties.FirstOrDefaultAsync(f => f.FacultyId == "F123");
@@ -165,4 +137,103 @@ public static class DbInitializer
         }
         await context.SaveChangesAsync();
     }
+
+    private static async Task EnsureVietnameseStudentSamplesAsync(
+        ApplicationDbContext context,
+        UserManager<AppUser> userManager,
+        Department seDept,
+        Department baDept,
+        Department gdDept)
+    {
+        const string markerId = "StudentDemoData_Vietnamese_v1";
+        var initialized = await context.AuditLogs.AnyAsync(x =>
+            x.EntityName == "SystemInitialization" && x.EntityId == markerId);
+        if (initialized) return;
+
+        // Remove old student-linked data first so restrictive foreign keys do not block cleanup.
+        var existingStudents = await context.Students.IgnoreQueryFilters().ToListAsync();
+        var studentIds = existingStudents.Select(x => x.Id).ToList();
+        var linkedUserIds = existingStudents.Select(x => x.UserId)
+            .Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToHashSet();
+
+        var enrollments = await context.Enrollments.Where(x => studentIds.Contains(x.StudentId)).ToListAsync();
+        var submissions = await context.AssignmentSubmissions.Where(x => studentIds.Contains(x.StudentId)).ToListAsync();
+        var academicRecords = await context.AcademicRecords.Where(x => studentIds.Contains(x.StudentId)).ToListAsync();
+        context.Enrollments.RemoveRange(enrollments);
+        context.AssignmentSubmissions.RemoveRange(submissions);
+        context.AcademicRecords.RemoveRange(academicRecords);
+        context.Students.RemoveRange(existingStudents);
+        await context.SaveChangesAsync();
+
+        // Also remove orphaned accounts that still carry the Student role.
+        var studentRoleUsers = await userManager.GetUsersInRoleAsync("Student");
+        var usersToDelete = studentRoleUsers
+            .Concat(await context.Users.Where(u => linkedUserIds.Contains(u.Id)).ToListAsync())
+            .GroupBy(u => u.Id).Select(g => g.First()).ToList();
+        foreach (var user in usersToDelete)
+        {
+            var deleteResult = await userManager.DeleteAsync(user);
+            if (!deleteResult.Succeeded)
+                throw new InvalidOperationException($"Could not remove old student account {user.Id}: {string.Join("; ", deleteResult.Errors.Select(e => e.Description))}");
+        }
+
+        var today = DateTime.Today;
+        var datePart = today.ToString("ddMM");
+        var samples = new[]
+        {
+            new { First = "Minh Anh", Last = "Nguyễn", Email = "minh.anh01@sims.edu.vn", Department = seDept },
+            new { First = "Gia Bảo", Last = "Trần", Email = "gia.bao02@sims.edu.vn", Department = seDept },
+            new { First = "Hoàng Nam", Last = "Lê", Email = "hoang.nam03@sims.edu.vn", Department = seDept },
+            new { First = "Thu Hà", Last = "Phạm", Email = "thu.ha04@sims.edu.vn", Department = seDept },
+            new { First = "Quốc Huy", Last = "Võ", Email = "quoc.huy05@sims.edu.vn", Department = baDept },
+            new { First = "Ngọc Linh", Last = "Đặng", Email = "ngoc.linh06@sims.edu.vn", Department = baDept },
+            new { First = "Thanh Tùng", Last = "Bùi", Email = "thanh.tung07@sims.edu.vn", Department = baDept },
+            new { First = "Mai Phương", Last = "Hoàng", Email = "mai.phuong08@sims.edu.vn", Department = gdDept },
+            new { First = "Đức Thịnh", Last = "Đỗ", Email = "duc.thinh09@sims.edu.vn", Department = gdDept },
+            new { First = "Khánh Vy", Last = "Nguyễn", Email = "khanh.vy10@sims.edu.vn", Department = gdDept }
+        };
+
+        for (var i = 0; i < samples.Length; i++)
+        {
+            var sample = samples[i];
+            var email = sample.Email.ToLowerInvariant();
+            var user = new AppUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                FirstName = sample.First,
+                LastName = sample.Last
+            };
+            var createResult = await userManager.CreateAsync(user);
+            if (!createResult.Succeeded)
+                throw new InvalidOperationException($"Could not create sample student {email}: {string.Join("; ", createResult.Errors.Select(e => e.Description))}");
+
+            var roleResult = await userManager.AddToRoleAsync(user, "Student");
+            if (!roleResult.Succeeded)
+                throw new InvalidOperationException($"Could not assign Student role to {email}: {string.Join("; ", roleResult.Errors.Select(e => e.Description))}");
+
+            context.Students.Add(new Student
+            {
+                UserId = user.Id,
+                StudentId = $"SE{datePart}{i + 1:000}-{sample.Department.Code}",
+                DateOfBirth = new DateTime(2002, 1, 1).AddDays(i * 37),
+                Address = "Cần Thơ, Việt Nam",
+                EnrollmentDate = today,
+                DepartmentId = sample.Department.Id
+            });
+        }
+
+        await context.SaveChangesAsync();
+        context.AuditLogs.Add(new AuditLog
+        {
+            UserId = "SYSTEM",
+            Action = "Initialize",
+            EntityName = "SystemInitialization",
+            EntityId = markerId,
+            Changes = "Replaced legacy student data with 10 Vietnamese sample students."
+        });
+        await context.SaveChangesAsync();
+    }
+
 }

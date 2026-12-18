@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using SIMS.Application.DTOs;
 using SIMS.Application.Interfaces;
 using SIMS.Domain.Entities;
@@ -8,10 +9,12 @@ namespace SIMS.Application.Services;
 public class FacultyService : IFacultyService
 {
     private readonly IUnitOfWork _unitOfWork;
+    private readonly UserManager<AppUser> _userManager;
 
-    public FacultyService(IUnitOfWork unitOfWork)
+    public FacultyService(IUnitOfWork unitOfWork, UserManager<AppUser> userManager)
     {
         _unitOfWork = unitOfWork;
+        _userManager = userManager;
     }
 
     public async Task<IEnumerable<Course>> GetAssignedCoursesAsync(string userId)
@@ -40,12 +43,13 @@ public class FacultyService : IFacultyService
             var student = await _unitOfWork.Repository<Student>().GetByIdAsync(enrollment.StudentId);
             if (student != null)
             {
+                var user = await _userManager.FindByIdAsync(student.UserId);
                 result.Add(new CourseGradeDto
                 {
                     EnrollmentId = enrollment.Id,
                     StudentId = student.Id,
                     StudentCode = student.StudentId,
-                    StudentName = "Student " + student.StudentId, // Placeholder because we don't eager load AppUser in Generic Repo yet
+                    StudentName = user == null ? student.StudentId : $"{user.LastName} {user.FirstName}".Trim(),
                     Grade = enrollment.Grade
                 });
             }

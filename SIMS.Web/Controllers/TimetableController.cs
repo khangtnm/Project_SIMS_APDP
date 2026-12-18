@@ -72,7 +72,12 @@ public class TimetableController : Controller
             return View(model);
         }
 
-        await _service.CreateAsync(model);
+        if (!await _service.CreateAsync(model))
+        {
+            ModelState.AddModelError(string.Empty, "Could not save this timetable entry.");
+            await LoadOptionsAsync(model.CourseId, model.SemesterId, model.DayOfWeek);
+            return View(model);
+        }
         TempData["SuccessMessage"] = "Timetable created successfully!";
         return RedirectToAction(nameof(Index));
     }
@@ -120,8 +125,10 @@ public class TimetableController : Controller
         if (schedule == null) return NotFound();
         if (!await CanManageCourseAsync(schedule.CourseId)) return Forbid();
 
-        await _service.DeleteAsync(id);
-        TempData["SuccessMessage"] = "Timetable deleted successfully!";
+        if (await _service.DeleteAsync(id))
+            TempData["SuccessMessage"] = "Timetable deleted successfully!";
+        else
+            TempData["ErrorMessage"] = "Could not delete this timetable entry.";
         return RedirectToAction(nameof(Index));
     }
 

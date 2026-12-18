@@ -41,9 +41,12 @@ public class CoursesController : Controller
     {
         if (ModelState.IsValid)
         {
-            await _courseService.CreateCourseAsync(model);
-            TempData["SuccessMessage"] = "Course created successfully!";
-            return RedirectToAction(nameof(Index));
+            if (await _courseService.CreateCourseAsync(model))
+            {
+                TempData["SuccessMessage"] = "Course created successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, "Không thể lưu khóa học.");
         }
         
         ViewBag.Departments = new SelectList(await _courseService.GetDepartmentsAsync(), "Id", "Name", model.DepartmentId);
@@ -83,9 +86,12 @@ public class CoursesController : Controller
 
         if (ModelState.IsValid)
         {
-            await _courseService.UpdateCourseAsync(model);
-            TempData["SuccessMessage"] = "Course updated successfully!";
-            return RedirectToAction(nameof(Index));
+            if (await _courseService.UpdateCourseAsync(model))
+            {
+                TempData["SuccessMessage"] = "Course updated successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+            ModelState.AddModelError(string.Empty, "Không thể cập nhật khóa học.");
         }
 
         ViewBag.Departments = new SelectList(await _courseService.GetDepartmentsAsync(), "Id", "Name", model.DepartmentId);
@@ -99,8 +105,10 @@ public class CoursesController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(Guid id)
     {
-        await _courseService.DeleteCourseAsync(id);
-        TempData["SuccessMessage"] = "Course deleted successfully!";
+        if (await _courseService.DeleteCourseAsync(id))
+            TempData["SuccessMessage"] = "Course deleted successfully!";
+        else
+            TempData["ErrorMessage"] = "Không thể xóa khóa học. Có thể khóa học đang được sử dụng.";
         return RedirectToAction(nameof(Index));
     }
 }
